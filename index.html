@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Conversor de Moedas | BRL ⇄ PYG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,Roboto,Arial,sans-serif;
+    background:#0f172a;
+    color:#e5e7eb;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center
+}
+.card{
+    background:#020617;
+    width:100%;
+    max-width:420px;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,.6)
+}
+h1{text-align:center;font-size:22px;margin-bottom:10px}
+p{text-align:center;font-size:14px;color:#94a3b8}
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:10px;
+    border:1px solid #1e293b;
+    background:#020617;
+    color:#fff
+}
+.result{
+    margin-top:20px;
+    padding:16px;
+    border:1px solid #1e293b;
+    border-radius:12px;
+    text-align:center
+}
+.value{font-size:22px;color:#22c55e;font-weight:bold}
+.rate{font-size:13px;color:#94a3b8;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>Conversor de Moedas</h1>
+<p>Real Brasileiro ⇄ Guarani Paraguaio</p>
+
+<div class="rate" id="currentRate">Carregando cotação...</div>
+
+<input type="number" id="amount" placeholder="Digite o valor">
+
+<select id="from">
+<option value="BRL">Real (BRL)</option>
+<option value="PYG">Guarani (PYG)</option>
+</select>
+
+<select id="to">
+<option value="PYG">Guarani (PYG)</option>
+<option value="BRL">Real (BRL)</option>
+</select>
+
+<div class="result">
+<div class="value" id="result">—</div>
+<div class="rate" id="rateInfo"></div>
+</div>
+</div>
+
+<script>
+let rate=0;
+
+async function loadRate(){
+    const r=await fetch("https://economia.awesomeapi.com.br/json/last/BRL-PYG");
+    const d=await r.json();
+    const brlToPyg=parseFloat(d.BRLPYG.bid);
+
+    const from=fromEl.value;
+    const to=toEl.value;
+
+    rate=(from==="BRL"&&to==="PYG")?brlToPyg:1/brlToPyg;
+
+    currentRate.innerText="Cotação atual: 1 BRL = "+brlToPyg.toFixed(4)+" PYG";
+    rateInfo.innerText="1 "+from+" = "+rate.toFixed(4)+" "+to;
+
+    convert();
+}
+
+function convert(){
+    if(!amount.value||!rate){result.innerText="—";return;}
+    result.innerText=(amount.value*rate).toFixed(2)+" "+toEl.value;
+}
+
+const amount=document.getElementById("amount");
+const fromEl=document.getElementById("from");
+const toEl=document.getElementById("to");
+const result=document.getElementById("result");
+const currentRate=document.getElementById("currentRate");
+const rateInfo=document.getElementById("rateInfo");
+
+amount.addEventListener("input",convert);
+fromEl.addEventListener("change",loadRate);
+toEl.addEventListener("change",loadRate);
+
+loadRate();
+</script>
+
+</body>
+</html>
